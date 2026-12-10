@@ -1,0 +1,2 @@
+<script setup lang="ts">import { computed } from 'vue';import { useRoute } from 'vue-router';const route=useRoute();const name=computed(()=>route.params.module==='assessment'?'评估':'建设')</script>
+<template><div><div class="crumb">平台模块 / {{ name }}</div><div class="page-head"><div><h1>{{ name }}模块</h1><p>该模块预留给后续平台整合。</p></div></div><section class="surface"><h2 class="surface-title">待接入</h2><p class="muted">{{ name }}模块尚未接入现有系统。</p></section></div></template>

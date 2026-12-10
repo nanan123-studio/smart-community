@@ -1,0 +1,8 @@
+{
+  "description": "智慧社区居民端：仅用于本地演示，AppID 待配置",
+  "compileType": "miniprogram",
+  "appid": "",
+  "miniprogramRoot": "./",
+  "projectname": "smart-community-demo",
+  "setting": { "es6": true, "enhance": true, "useCompilerPlugins": ["typescript"] }
+}

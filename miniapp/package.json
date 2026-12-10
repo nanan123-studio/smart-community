@@ -1,0 +1,7 @@
+{
+  "name": "smart-community-miniapp",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "devDependencies": { "miniprogram-api-typings": "^5.3.1", "typescript": "~5.9.2" }
+}

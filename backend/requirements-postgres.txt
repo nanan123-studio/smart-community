@@ -1,0 +1,2 @@
+# 可选：未来选择 PostgreSQL 后在项目虚拟环境中安装；本阶段未连接 PostgreSQL。
+psycopg[binary]>=3.2,<4.0

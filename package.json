@@ -1,0 +1,23 @@
+{
+  "name": "smart-community",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "resident-preview",
+    "admin-web",
+    "miniapp"
+  ],
+  "scripts": {
+    "build:resident": "npm run build --workspace resident-preview",
+    "build:admin": "npm run build --workspace admin-web",
+    "typecheck:miniapp": "npm run typecheck --workspace miniapp",
+    "check:miniapp": "npm run typecheck:miniapp && node miniapp/check-structure.mjs",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  },
+  "dependencies": {
+    "swagger-ui-dist": "5.34.1"
+  }
+}
