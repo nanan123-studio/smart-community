@@ -1,8 +1,10 @@
+import { accessibility } from '../../behaviors/accessibility'
 import {api,requireLogin,showError} from '../../services/api'
 import {chinaTime,statusLabel} from '../../utils/display'
 import type {ServiceRequest} from '../../types/contracts'
 type ViewItem=ServiceRequest & {statusText:string;createdText:string;preferredText:string;categoryText:string;eventViews:Array<{id:number;statusText:string;actor_name:string;note:string;createdText:string}>}
 Page({
+  behaviors: [accessibility],
   data:{id:0,item:null as ViewItem|null,created:false,error:''},
   onLoad(query:Record<string,string>){this.setData({id:Number(query.id),created:query.created==='1'})},
   onShow(){if(requireLogin())void this.load()},

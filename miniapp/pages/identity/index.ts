@@ -1,6 +1,8 @@
+import { accessibility } from '../../behaviors/accessibility'
 import {api,requireLogin,showError} from '../../services/api'
 import type {Me} from '../../types/contracts'
 Page({
+  behaviors: [accessibility],
   data:{me:null as Me|null,busy:false,isNew:false,error:''},
   onLoad(query:Record<string,string>){this.setData({isNew:query.new==='1'})},
   onShow(){if(requireLogin())void this.load()},

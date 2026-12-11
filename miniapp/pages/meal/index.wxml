@@ -1,1 +1,58 @@
-<view class="page"><view class="panel"><view class="title">送餐服务</view><view class="subtitle">填写演示送餐需求，不涉及支付和真实配送。</view><view wx:if="{{!ready}}" class="notice warning">需完成演示身份核验并通过社区审核后才能提交。</view><view wx:if="{{error}}" class="error" bindtap="load">{{error}}，点击重试</view><view class="field"><view class="label">送餐需求说明</view><textarea class="textarea" data-field="description" bindinput="input" placeholder="请填写演示餐食需求"/></view><view class="field"><view class="label">餐食份数</view><input class="input" type="number" value="{{form.meal_count}}" data-field="meal_count" bindinput="input"/></view><view class="field"><view class="label">送餐地址（虚构）</view><input class="input" data-field="delivery_details" bindinput="input"/></view><view class="field"><view class="label">期望送达日期</view><picker mode="date" value="{{form.date}}" bindchange="dateChange"><view class="picker">{{form.date || '请选择日期'}}</view></picker></view><view class="field"><view class="label">期望送达时间</view><picker mode="time" value="{{form.time}}" bindchange="timeChange"><view class="picker">{{form.time || '请选择时间'}}</view></picker></view><button class="button" disabled="{{!ready || busy}}" loading="{{busy}}" bindtap="submit">提交申请</button></view></view>
+<view class="page {{seniorMode ? 'senior' : ''}}">
+  <include src="../../templates/accessibility.wxml" />
+
+  <view class="panel meal-intro">
+    <view class="title">选择餐食</view>
+    <view class="subtitle">可搭配多种餐食，分别选择份数。</view>
+    <view class="muted">演示菜单，供餐点和店名为示例。照片供辨认餐食，不涉及付款或真实配送。</view>
+  </view>
+
+  <view wx:if="{{error}}" class="error" bindtap="load">{{error}}，点击重试</view>
+  <view wx:elif="{{loading}}" class="notice">正在读取社区审核状态…</view>
+  <view wx:elif="{{!ready}}" class="notice warning">通过身份核验和社区审核后即可提交送餐申请。</view>
+
+  <view class="meal-grid">
+    <view wx:for="{{menu}}" wx:key="id" class="dish-card {{item.quantity ? 'dish-selected' : ''}}">
+      <image class="dish-photo" src="/assets/meals/{{item.id}}.jpg" mode="aspectFill" aria-hidden="true" />
+      <view class="dish-body">
+        <view class="dish-name">{{item.name}}</view>
+        <view class="dish-source">来源 · {{item.source}}</view>
+        <button wx:if="{{!item.quantity}}" class="dish-add" hover-class="press" data-index="{{index}}" data-step="1"
+          bindtap="changeQuantity" disabled="{{busy || total >= maxPortions}}" aria-label="选择{{item.name}}">选一份</button>
+        <view wx:else class="dish-stepper">
+          <button class="dish-step" hover-class="press" data-index="{{index}}" data-step="-1"
+            bindtap="changeQuantity" disabled="{{busy}}" aria-label="减少一份{{item.name}}">−</button>
+          <text class="dish-quantity">{{item.quantity}} 份</text>
+          <button class="dish-step" hover-class="press" data-index="{{index}}" data-step="1"
+            bindtap="changeQuantity" disabled="{{busy || total >= maxPortions}}" aria-label="增加一份{{item.name}}">+</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="panel meal-delivery">
+    <view class="title">送餐信息</view>
+    <view class="notice">{{total ? '已选 ' + total + ' 份餐食' : '还未选择餐食'}}</view>
+    <view class="field">
+      <view class="label">送餐地址（虚构）</view>
+      <input class="input" data-field="delivery" value="{{form.delivery}}" maxlength="300" bindinput="input" placeholder="例如 1 号楼 1 单元 101 室" />
+    </view>
+    <view class="field">
+      <view class="label">期望送达日期</view>
+      <picker mode="date" value="{{form.date}}" bindchange="dateChange">
+        <view class="picker">{{form.date || '请选择日期'}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">期望送达时间</view>
+      <picker mode="time" value="{{form.time}}" bindchange="timeChange">
+        <view class="picker">{{form.time || '请选择时间'}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">送餐备注（选填）</view>
+      <textarea class="textarea" data-field="note" value="{{form.note}}" maxlength="500" bindinput="input" placeholder="例如少盐，送到门口" />
+    </view>
+    <button class="button" disabled="{{!ready || loading || busy || !total}}" loading="{{busy}}" bindtap="submit">提交送餐申请</button>
+  </view>
+</view>

@@ -1,0 +1,41 @@
+.meal-intro .subtitle { margin-bottom: 10rpx; }
+.meal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18rpx; margin-bottom: 24rpx; }
+.dish-card { min-width: 0; overflow: hidden; border: 2rpx solid #dee7f0; border-radius: 22rpx; background: #fff; }
+.dish-selected { border-color: #246399; }
+.dish-photo { display: block; width: 100%; height: 200rpx; background: #eaf0f4; }
+.dish-body { padding: 16rpx; }
+.dish-name { font-size: 33rpx; font-weight: 700; line-height: 1.3; }
+.dish-source { margin: 8rpx 0 14rpx; color: #405970; font-size: 26rpx; line-height: 1.45; }
+.dish-add, .dish-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 88rpx;
+  margin: 0;
+  padding: 6rpx 10rpx;
+  border: 2rpx solid #acc6e1;
+  border-radius: 14rpx;
+  background: #eaf3fb;
+  color: #144878;
+  font-size: 29rpx;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.dish-add[disabled], .dish-step[disabled] { background: #edf1f5; color: #4e6277; }
+.dish-add::after, .dish-step::after { border: 0; }
+.dish-stepper { display: flex; justify-content: space-between; align-items: center; gap: 8rpx; }
+.dish-step { flex: none; width: 88rpx; font-size: 36rpx; }
+.dish-quantity { flex: 1; font-size: 27rpx; font-weight: 700; text-align: center; white-space: nowrap; }
+.meal-delivery .notice { font-weight: 600; }
+
+.senior .meal-grid { grid-template-columns: 1fr; gap: 24rpx; }
+.senior .dish-card { border-color: #a8bacb; }
+.senior .dish-selected { border-color: #103e70; }
+.senior .dish-photo { height: 325rpx; }
+.senior .dish-body { padding: 24rpx; }
+.senior .dish-name { font-size: 42rpx; }
+.senior .dish-source { font-size: 34rpx; color: #253d54; }
+.senior .dish-add, .senior .dish-step { min-height: 104rpx; border-color: #4e6782; font-size: 38rpx; }
+.senior .dish-step { width: 108rpx; }
+.senior .dish-quantity { font-size: 38rpx; }

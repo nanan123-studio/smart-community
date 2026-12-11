@@ -1,6 +1,8 @@
+import { accessibility } from '../../behaviors/accessibility'
 import {api,requireLogin,showError} from '../../services/api'
 import type {Me,ServiceRequest} from '../../types/contracts'
 Page({
+  behaviors: [accessibility],
   data:{membershipId:0,ready:false,types:['水电维修','门窗维修','公共设施','其他问题'],typeIndex:0,form:{title:'',description:'',repair_location:''},busy:false,error:''},
   onShow(){if(requireLogin())void this.load()},
   async load(){try{const me=await api<Me>('/me');const m=me.memberships.find(x=>x.review_status==='approved');this.setData({membershipId:m?.id||0,ready:!!m&&me.identity_status==='verified',error:''})}catch(e){this.setData({error:e instanceof Error?e.message:'加载失败'})}},

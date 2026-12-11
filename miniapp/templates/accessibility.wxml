@@ -1,0 +1,7 @@
+<view class="accessibility-bar">
+  <button class="mode-button" hover-class="press" bindtap="toggleSeniorMode"
+    aria-label="{{seniorMode ? '切换至标准模式' : '开启适老模式'}}">
+    <text class="mode-glyph" aria-hidden="true">大</text>
+    <text>{{seniorMode ? '标准模式' : '适老模式'}}</text>
+  </button>
+</view>

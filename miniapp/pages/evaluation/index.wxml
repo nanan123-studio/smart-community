@@ -1,0 +1,41 @@
+<view class="page {{seniorMode ? 'senior' : ''}}">
+  <include src="../../templates/accessibility.wxml" />
+
+  <view class="panel">
+    <view class="title">社区满意度评价</view>
+    <view class="subtitle">请根据近期在本社区的实际体验填写。每个社区每月可提交一次，评价会关联居民账号。</view>
+    <view wx:if="{{loading}}" class="muted">正在加载问卷…</view>
+    <view wx:elif="{{error}}">
+      <view class="error">{{error}}</view>
+      <button class="button secondary" bindtap="load">重新加载</button>
+    </view>
+    <block wx:elif="{{questionnaire}}">
+      <view wx:if="{{!community}}" class="notice">完成演示身份核验并通过社区归属审核后，即可评价所属社区。</view>
+      <block wx:else>
+        <view class="field">
+          <view class="label">评价社区</view>
+          <picker wx:if="{{questionnaire.communities.length > 1}}" range="{{questionnaire.communities}}" range-key="name" value="{{communityIndex}}" disabled="{{busy}}" bindchange="selectCommunity">
+            <view class="picker">{{community.name}} · 切换社区</view>
+          </picker>
+          <view wx:else>{{community.name}}</view>
+        </view>
+        <view class="muted">评价月份 {{questionnaire.month}}</view>
+        <view wx:if="{{community.submitted}}" class="status">您本月已提交该社区的评价。</view>
+      </block>
+    </block>
+  </view>
+
+  <view wx:if="{{!loading && !error && community && !community.submitted}}" class="panel">
+    <view class="field" wx:for="{{questionnaire.questions}}" wx:key="id">
+      <view class="label">{{item.label}}</view>
+      <picker range="{{item.allow_unrated ? ratingLabels : overallLabels}}" value="{{selections[item.id] || 0}}" data-id="{{item.id}}" disabled="{{busy}}" bindchange="selectRating">
+        <view class="picker {{selections[item.id] ? '' : 'muted'}}">{{ratingLabels[selections[item.id] || 0]}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="label">您最希望社区改进什么？（选填）</view>
+      <textarea class="textarea" value="{{suggestion}}" maxlength="500" disabled="{{busy}}" placeholder="请勿填写姓名、电话、门牌号等个人信息" bindinput="inputSuggestion" />
+    </view>
+    <button class="button" loading="{{busy}}" disabled="{{busy}}" bindtap="submit">提交评价</button>
+  </view>
+</view>

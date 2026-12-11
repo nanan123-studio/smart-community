@@ -1,6 +1,8 @@
+import { accessibility } from '../../behaviors/accessibility'
 import {api,showError} from '../../services/api'
 import type {Session} from '../../types/contracts'
 Page({
+  behaviors: [accessibility],
   data:{account:'resident_a',busy:false},
   input(e:WechatMiniprogram.Input){this.setData({account:e.detail.value})},
   choose(e:WechatMiniprogram.BaseEvent){this.setData({account:String(e.currentTarget.dataset.account)})},

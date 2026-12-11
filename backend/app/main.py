@@ -7,7 +7,7 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import admin, auth, requests
+from app.api import admin, auth, evaluations, requests
 from app.core.config import PROJECT_ROOT, Settings, get_settings
 from app.db.session import create_db_engine, create_session_factory
 from app.schemas.contracts import HealthOut
@@ -65,6 +65,7 @@ def create_app(settings: Settings | None = None, session_factory=None) -> FastAP
 
     app.include_router(auth.router, prefix="/api/v1", tags=["演示认证与社区"])
     app.include_router(requests.router, prefix="/api/v1")
+    app.include_router(evaluations.router, prefix="/api/v1")
     app.include_router(admin.router, prefix="/api/v1")
     return app
 

@@ -1,11 +1,111 @@
-import {api,requireLogin,showError} from '../../services/api'
-import type {Me,ServiceRequest} from '../../types/contracts'
+import { accessibility } from '../../behaviors/accessibility'
+import { api, requireLogin, showError } from '../../services/api'
+import type { Me, ServiceRequest } from '../../types/contracts'
+
+const MENU = [
+  { id: 'tomato-egg', name: '番茄炒蛋', source: '社区助餐点' },
+  { id: 'rice', name: '米饭', source: '社区助餐点' },
+  { id: 'noodles', name: '葱油拌面', source: '邻里面馆' },
+  { id: 'steamed-egg', name: '蒸蛋羹', source: '社区助餐点' },
+  { id: 'bok-choy', name: '清炒小白菜', source: '邻里家常菜馆' },
+  { id: 'congee', name: '白粥', source: '社区助餐点' },
+  { id: 'mantou', name: '白面馒头', source: '社区助餐点' },
+  { id: 'dumplings', name: '水饺', source: '邻里面馆' },
+  { id: 'braised-pork', name: '红烧肉', source: '邻里家常菜馆' },
+  { id: 'mapo-tofu', name: '麻婆豆腐', source: '邻里家常菜馆' },
+  { id: 'tomato-egg-soup', name: '番茄蛋汤', source: '社区助餐点' },
+]
+const MAX_PORTIONS = 100
+
 Page({
-  data:{membershipId:0,ready:false,form:{description:'',meal_count:'1',delivery_details:'',date:'',time:''},busy:false,error:''},
-  onShow(){if(requireLogin())void this.load()},
-  async load(){try{const me=await api<Me>('/me');const m=me.memberships.find(x=>x.review_status==='approved');this.setData({membershipId:m?.id||0,ready:!!m&&me.identity_status==='verified',error:''})}catch(e){this.setData({error:e instanceof Error?e.message:'加载失败'})}},
-  input(e:WechatMiniprogram.Input){this.setData({[`form.${String(e.currentTarget.dataset.field)}`]:e.detail.value})},
-  dateChange(e:WechatMiniprogram.PickerChange){this.setData({'form.date':e.detail.value})},
-  timeChange(e:WechatMiniprogram.PickerChange){this.setData({'form.time':e.detail.value})},
-  async submit(){if(!this.data.ready)return;const f=this.data.form;const count=Number(f.meal_count);if(!f.description||!f.delivery_details||!f.date||!f.time||!Number.isInteger(count)||count<1){showError(new Error('请完整填写送餐信息'));return}this.setData({busy:true});try{const item=await api<ServiceRequest>('/requests','POST',{membership_id:this.data.membershipId,category:'meal',title:'送餐服务申请',description:f.description,meal_count:count,delivery_details:f.delivery_details,preferred_time:`${f.date}T${f.time}:00+08:00`});wx.redirectTo({url:`/pages/detail/index?id=${item.id}&created=1`})}catch(e){showError(e)}finally{this.setData({busy:false})}}
+  behaviors: [accessibility],
+  data: {
+    menu: MENU.map(item => ({ ...item, quantity: 0 })),
+    total: 0,
+    maxPortions: MAX_PORTIONS,
+    membershipId: 0,
+    ready: false,
+    loading: false,
+    busy: false,
+    error: '',
+    form: { note: '', delivery: '', date: '', time: '' },
+  },
+
+  onShow() {
+    if (requireLogin()) void this.load()
+  },
+
+  async load() {
+    this.setData({ loading: true, error: '' })
+    try {
+      const me = await api<Me>('/me')
+      const membership = me.memberships.find(item => item.review_status === 'approved')
+      this.setData({ membershipId: membership?.id ?? 0, ready: !!membership && me.identity_status === 'verified' })
+    } catch (error) {
+      this.setData({ ready: false, error: error instanceof Error ? error.message : '加载失败' })
+    } finally {
+      this.setData({ loading: false })
+    }
+  },
+
+  changeQuantity(event: WechatMiniprogram.BaseEvent) {
+    const { index, step } = event.currentTarget.dataset
+    const { menu, total, busy } = this.data
+    const item = menu[Number(index)]
+    const delta = Number(step)
+    if (busy || !item || (delta !== 1 && delta !== -1)) return
+
+    const quantity = item.quantity + delta
+    if (quantity < 0 || total + delta > MAX_PORTIONS) return
+    this.setData({ [`menu[${Number(index)}].quantity`]: quantity, total: total + delta })
+  },
+
+  input(event: WechatMiniprogram.Input) {
+    this.setData({ [`form.${String(event.currentTarget.dataset.field)}`]: event.detail.value })
+  },
+
+  dateChange(event: WechatMiniprogram.PickerChange) {
+    this.setData({ 'form.date': event.detail.value })
+  },
+
+  timeChange(event: WechatMiniprogram.PickerChange) {
+    this.setData({ 'form.time': event.detail.value })
+  },
+
+  async submit() {
+    const { ready, busy, loading, menu, form, membershipId, total } = this.data
+    if (!ready || busy || loading) return
+    const selected = menu.filter(item => item.quantity > 0)
+    if (!selected.length) {
+      showError(new Error('请先选择餐食'))
+      return
+    }
+
+    const delivery = form.delivery.trim()
+    if (!delivery || !form.date || !form.time) {
+      showError(new Error('请填写送餐地址和期望送达日期、时间'))
+      return
+    }
+
+    const description = selected.map(item => `${item.name} × ${item.quantity} 份（来源：${item.source}）`)
+    if (form.note.trim()) description.push(`备注：${form.note.trim()}`)
+
+    this.setData({ busy: true })
+    try {
+      const item = await api<ServiceRequest>('/requests', 'POST', {
+        membership_id: membershipId,
+        category: 'meal',
+        title: `送餐：${selected.map(dish => dish.name).join('、')}`,
+        description: description.join('\n'),
+        meal_count: total,
+        delivery_details: delivery,
+        preferred_time: `${form.date}T${form.time}:00+08:00`,
+      })
+      wx.redirectTo({ url: `/pages/detail/index?id=${item.id}&created=1` })
+    } catch (error) {
+      showError(error)
+    } finally {
+      this.setData({ busy: false })
+    }
+  },
 })

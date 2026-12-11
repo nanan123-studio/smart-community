@@ -1,5 +1,5 @@
 {
-  "pages": ["pages/index/index", "pages/login/index", "pages/register/index", "pages/identity/index", "pages/review/index", "pages/repair/index", "pages/meal/index", "pages/requests/index", "pages/detail/index", "pages/profile/index"],
-  "window": { "navigationBarTitleText": "智慧社区", "navigationBarBackgroundColor": "#176fdf", "navigationBarTextStyle": "white", "backgroundColor": "#edf4fc" },
+  "pages": ["pages/index/index", "pages/login/index", "pages/register/index", "pages/identity/index", "pages/review/index", "pages/repair/index", "pages/meal/index", "pages/requests/index", "pages/detail/index", "pages/profile/index", "pages/evaluation/index"],
+  "window": { "navigationBarTitleText": "智慧社区", "navigationBarBackgroundColor": "#f5f7fa", "navigationBarTextStyle": "black", "backgroundColor": "#f5f7fa" },
   "style": "v2"
 }
