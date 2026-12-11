@@ -3,7 +3,7 @@
 
   <view class="panel meal-intro">
     <view class="title">选择餐食</view>
-    <view class="subtitle">可搭配多种餐食，分别选择份数。</view>
+    <view class="subtitle">点每道菜下方的份数，滑动选择数量。选 0 份可取消该餐食。</view>
     <view class="muted">演示菜单，供餐点和店名为示例。照片供辨认餐食，不涉及付款或真实配送。</view>
   </view>
 
@@ -11,21 +11,26 @@
   <view wx:elif="{{loading}}" class="notice">正在读取社区审核状态…</view>
   <view wx:elif="{{!ready}}" class="notice warning">通过身份核验和社区审核后即可提交送餐申请。</view>
 
+  <view class="meal-selection">
+    <text>已选餐食</text>
+    <text class="meal-selection-total">{{total}} 份</text>
+  </view>
   <view class="meal-grid">
     <view wx:for="{{menu}}" wx:key="id" class="dish-card {{item.quantity ? 'dish-selected' : ''}}">
       <image class="dish-photo" src="/assets/meals/{{item.id}}.jpg" mode="aspectFill" aria-hidden="true" />
       <view class="dish-body">
         <view class="dish-name">{{item.name}}</view>
         <view class="dish-source">来源 · {{item.source}}</view>
-        <button wx:if="{{!item.quantity}}" class="dish-add" hover-class="press" data-index="{{index}}" data-step="1"
-          bindtap="changeQuantity" disabled="{{busy || total >= maxPortions}}" aria-label="选择{{item.name}}">选一份</button>
-        <view wx:else class="dish-stepper">
-          <button class="dish-step" hover-class="press" data-index="{{index}}" data-step="-1"
-            bindtap="changeQuantity" disabled="{{busy}}" aria-label="减少一份{{item.name}}">−</button>
-          <text class="dish-quantity">{{item.quantity}} 份</text>
-          <button class="dish-step" hover-class="press" data-index="{{index}}" data-step="1"
-            bindtap="changeQuantity" disabled="{{busy || total >= maxPortions}}" aria-label="增加一份{{item.name}}">+</button>
-        </view>
+        <picker class="dish-quantity-picker" mode="selector" range="{{portionOptions}}" value="{{item.quantity}}"
+          data-index="{{index}}" bindchange="changeQuantity" disabled="{{busy}}">
+          <view class="dish-quantity {{busy ? 'dish-quantity-disabled' : ''}}" aria-role="button"
+            aria-label="{{item.name}}已选{{item.quantity}}份，点击选择份数">
+            <text>已选</text>
+            <text class="dish-quantity-value">{{item.quantity}}</text>
+            <text>份</text>
+            <view class="dish-quantity-arrow" aria-hidden="true"></view>
+          </view>
+        </picker>
       </view>
     </view>
   </view>

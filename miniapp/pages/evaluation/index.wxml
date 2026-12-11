@@ -3,14 +3,19 @@
 
   <view class="panel">
     <view class="title">社区满意度评价</view>
-    <view class="subtitle">请根据近期在本社区的实际体验填写。每个社区每月可提交一次，评价会关联居民账号。</view>
+    <view class="subtitle">请根据近期在本社区的实际体验填写。每位居民每月可提交一次，评价会关联居民账号。</view>
     <view wx:if="{{loading}}" class="muted">正在加载问卷…</view>
     <view wx:elif="{{error}}">
       <view class="error">{{error}}</view>
       <button class="button secondary" bindtap="load">重新加载</button>
     </view>
     <block wx:elif="{{questionnaire}}">
-      <view wx:if="{{!community}}" class="notice">完成演示身份核验并通过社区归属审核后，即可评价所属社区。</view>
+      <block wx:if="{{questionnaire.evaluation}}">
+        <view class="status">本月已评价</view>
+        <view class="row"><text>评价社区</text><text>{{questionnaire.evaluation.community_name}}</text></view>
+        <view class="row"><text>评价月份</text><text>{{questionnaire.month}}</text></view>
+      </block>
+      <view wx:elif="{{!community}}" class="notice">完成演示身份核验并通过社区归属审核后，即可评价所属社区。</view>
       <block wx:else>
         <view class="field">
           <view class="label">评价社区</view>
@@ -20,12 +25,23 @@
           <view wx:else>{{community.name}}</view>
         </view>
         <view class="muted">评价月份 {{questionnaire.month}}</view>
-        <view wx:if="{{community.submitted}}" class="status">您本月已提交该社区的评价。</view>
       </block>
     </block>
   </view>
 
-  <view wx:if="{{!loading && !error && community && !community.submitted}}" class="panel">
+  <view wx:if="{{!loading && !error && questionnaire.evaluation}}" class="panel">
+    <view class="title">我的评价结果</view>
+    <view wx:for="{{questionnaire.questions}}" wx:key="id" class="row">
+      <text>{{item.label}}</text>
+      <text class="status">{{questionnaire.evaluation.ratings[item.id] ? ratingLabels[6 - questionnaire.evaluation.ratings[item.id]] : '未体验或不了解'}}</text>
+    </view>
+    <view class="row">
+      <text>改进建议</text>
+      <text>{{questionnaire.evaluation.suggestion || '未填写'}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{!loading && !error && community && !questionnaire.evaluation}}" class="panel">
     <view class="field" wx:for="{{questionnaire.questions}}" wx:key="id">
       <view class="label">{{item.label}}</view>
       <picker range="{{item.allow_unrated ? ratingLabels : overallLabels}}" value="{{selections[item.id] || 0}}" data-id="{{item.id}}" disabled="{{busy}}" bindchange="selectRating">

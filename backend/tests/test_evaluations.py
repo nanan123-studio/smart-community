@@ -2,7 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from sqlalchemy import select
 
-from app.models import CommunityEvaluation
+from app.models import CommunityEvaluation, CommunityMembership, User
 
 PATH = "/api/v1/community-evaluations"
 
@@ -22,7 +22,7 @@ def test_monthly_evaluation_requires_eligible_resident_and_persists_once(context
         "suggestion": "  增设休息座椅  ",
     }
 
-    assert not community["submitted"]
+    assert questionnaire["evaluation"] is None
     assert client.get(PATH).status_code == 401
     assert client.post(PATH, headers=auth["manager_a"], json=payload).status_code == 403
     assert client.get(PATH, headers=auth["resident_pending"]).json()["communities"] == []
@@ -39,9 +39,20 @@ def test_monthly_evaluation_requires_eligible_resident_and_persists_once(context
         first, second = pool.submit(submit), pool.submit(submit)
         assert sorted([first.result(), second.result()]) == [201, 409]
 
-    assert client.get(PATH, headers=resident).json()["communities"][0]["submitted"]
-    assert not client.get(PATH, headers=auth["resident_b"]).json()["communities"][0]["submitted"]
+    result = client.get(PATH, headers=resident).json()["evaluation"]
+    assert result["ratings"] == payload["ratings"]
+    assert result["suggestion"] == "增设休息座椅"
+    assert result["community_name"] == community["name"]
+    assert client.get(PATH, headers=auth["resident_b"]).json()["evaluation"] is None
     with factory() as db:
         saved = db.scalars(select(CommunityEvaluation)).one()
         assert saved.ratings == payload["ratings"]
         assert saved.suggestion == "增设休息座椅"
+        resident_id = db.scalar(select(User.id).where(User.account_code == "resident_a"))
+        db.add(CommunityMembership(
+            user_id=resident_id, community_id=other["id"], building="1", unit="1", room="101",
+            resident_type="owner", review_status="approved",
+        ))
+        db.commit()
+
+    assert client.post(PATH, headers=resident, json={**payload, "community_id": other["id"]}).status_code == 409

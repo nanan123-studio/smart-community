@@ -22,7 +22,7 @@ Page({
   data: {
     menu: MENU.map(item => ({ ...item, quantity: 0 })),
     total: 0,
-    maxPortions: MAX_PORTIONS,
+    portionOptions: Array.from({ length: MAX_PORTIONS + 1 }, (_, quantity) => `${quantity} 份`),
     membershipId: 0,
     ready: false,
     loading: false,
@@ -48,16 +48,19 @@ Page({
     }
   },
 
-  changeQuantity(event: WechatMiniprogram.BaseEvent) {
-    const { index, step } = event.currentTarget.dataset
+  changeQuantity(event: WechatMiniprogram.PickerChange) {
+    const index = Number(event.currentTarget.dataset.index)
+    const quantity = Number(event.detail.value)
     const { menu, total, busy } = this.data
-    const item = menu[Number(index)]
-    const delta = Number(step)
-    if (busy || !item || (delta !== 1 && delta !== -1)) return
+    const item = menu[index]
+    if (busy || !item || !Number.isInteger(quantity) || quantity < 0 || quantity > MAX_PORTIONS) return
 
-    const quantity = item.quantity + delta
-    if (quantity < 0 || total + delta > MAX_PORTIONS) return
-    this.setData({ [`menu[${Number(index)}].quantity`]: quantity, total: total + delta })
+    const nextTotal = total - item.quantity + quantity
+    if (nextTotal > MAX_PORTIONS) {
+      showError(new Error(`合计最多 ${MAX_PORTIONS} 份，该餐食还可选至 ${MAX_PORTIONS - total + item.quantity} 份`))
+      return
+    }
+    this.setData({ [`menu[${index}].quantity`]: quantity, total: nextTotal })
   },
 
   input(event: WechatMiniprogram.Input) {

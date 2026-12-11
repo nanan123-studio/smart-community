@@ -54,18 +54,32 @@ def eligible_communities(user: User, db: Session):
     )
 
 
+def monthly_evaluation(db: Session, resident_id: int, month: str):
+    return db.scalar(select(CommunityEvaluation).where(
+        CommunityEvaluation.resident_id == resident_id,
+        CommunityEvaluation.month == month,
+        CommunityEvaluation.monthly_slot == 1,
+    ))
+
+
+def evaluation_result(item: CommunityEvaluation, community: Community):
+    return {
+        "id": item.id, "month": item.month, "community_name": community.name,
+        "ratings": item.ratings, "suggestion": item.suggestion,
+    }
+
+
 @router.get("")
 def questionnaire(user: User = Depends(resident_user), db: Session = Depends(get_db)):
     month = utcnow().astimezone(CHINA_TIME).strftime("%Y-%m")
     communities = db.scalars(eligible_communities(user, db).order_by(Community.id)).all()
-    submitted = set(db.scalars(select(CommunityEvaluation.community_id).where(
-        CommunityEvaluation.resident_id == user.id, CommunityEvaluation.month == month,
-    )))
+    submitted = monthly_evaluation(db, user.id, month)
     return {
         "month": month,
         "questionnaire_version": QUESTIONNAIRE_VERSION,
         "questions": [{"id": key, "label": label, "allow_unrated": key != "overall"} for key, label in QUESTIONS.items()],
-        "communities": [{"id": c.id, "name": c.name, "submitted": c.id in submitted} for c in communities],
+        "communities": [{"id": c.id, "name": c.name} for c in communities],
+        "evaluation": evaluation_result(submitted, db.get(Community, submitted.community_id)) if submitted else None,
     }
 
 
@@ -85,6 +99,7 @@ def submit_evaluation(payload: EvaluationIn, user: User = Depends(resident_user)
         resident_id=user.id,
         community_id=community.id,
         month=month,
+        monthly_slot=1,
         questionnaire_version=payload.questionnaire_version,
         ratings=payload.ratings,
         suggestion=payload.suggestion.strip(),
@@ -95,12 +110,7 @@ def submit_evaluation(payload: EvaluationIn, user: User = Depends(resident_user)
         db.commit()
     except IntegrityError:
         db.rollback()
-        submitted = db.scalar(select(CommunityEvaluation.id).where(
-            CommunityEvaluation.resident_id == user.id,
-            CommunityEvaluation.community_id == community.id,
-            CommunityEvaluation.month == month,
-        ))
-        if submitted is None:
+        if monthly_evaluation(db, user.id, month) is None:
             raise
-        raise HTTPException(409, "您本月已评价该社区") from None
-    return {"id": evaluation.id, "month": month}
+        raise HTTPException(409, "本月已评价，每月只能提交一次") from None
+    return evaluation_result(evaluation, community)

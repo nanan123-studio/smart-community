@@ -138,10 +138,12 @@ class CommunityEvaluation(Base):
     resident_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     community_id: Mapped[int] = mapped_column(ForeignKey("communities.id"))
     month: Mapped[str] = mapped_column(String(7))
+    monthly_slot: Mapped[int | None]
     questionnaire_version: Mapped[int]
     ratings: Mapped[dict[str, int | None]] = mapped_column(JSON)
     suggestion: Mapped[str] = mapped_column(String(500))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
     __table_args__ = (
         UniqueConstraint("resident_id", "community_id", "month", name="uq_community_evaluation_month"),
+        Index("ux_community_evaluation_monthly_slot", "resident_id", "month", "monthly_slot", unique=True),
     )

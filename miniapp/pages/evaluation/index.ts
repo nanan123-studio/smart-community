@@ -10,7 +10,14 @@ interface Question {
 interface EvaluationCommunity {
   id: number
   name: string
-  submitted: boolean
+}
+
+interface EvaluationResult {
+  id: number
+  month: string
+  community_name: string
+  ratings: Record<string, number | null>
+  suggestion: string
 }
 
 interface Questionnaire {
@@ -18,6 +25,7 @@ interface Questionnaire {
   questionnaire_version: number
   questions: Question[]
   communities: EvaluationCommunity[]
+  evaluation: EvaluationResult | null
 }
 
 const ratingLabels = ['请选择满意度', '非常满意', '比较满意', '一般', '不太满意', '很不满意', '未体验或不了解']
@@ -47,7 +55,6 @@ Page({
     try {
       const questionnaire = await api<Questionnaire>('/community-evaluations')
       const community = questionnaire.communities.find(item => item.id === this.data.community?.id)
-        ?? questionnaire.communities.find(item => !item.submitted)
         ?? questionnaire.communities[0] ?? null
       const preserveDraft = community?.id === this.data.community?.id
         && questionnaire.month === this.data.questionnaire?.month
@@ -84,7 +91,7 @@ Page({
 
   async submit() {
     const { questionnaire, community, selections, suggestion, busy, loading, error } = this.data
-    if (!questionnaire || !community || community.submitted || busy || loading || error) return
+    if (!questionnaire || !community || questionnaire.evaluation || busy || loading || error) return
     const ratings: Record<string, number | null> = {}
     for (const question of questionnaire.questions) {
       const choice = selections[question.id]
@@ -98,17 +105,15 @@ Page({
     this.setData({ busy: true })
     let refresh = false
     try {
-      await api('/community-evaluations', 'POST', {
+      const evaluation = await api<EvaluationResult>('/community-evaluations', 'POST', {
         community_id: community.id,
         month: questionnaire.month,
         questionnaire_version: questionnaire.questionnaire_version,
         ratings,
         suggestion,
       })
-      const submitted = { ...community, submitted: true }
       this.setData({
-        community: submitted,
-        'questionnaire.communities': questionnaire.communities.map(item => item.id === community.id ? submitted : item),
+        'questionnaire.evaluation': evaluation,
         selections: {},
         suggestion: '',
       })
